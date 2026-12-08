@@ -16,6 +16,6 @@
   let source = await response.text();
   source = source
     .replace('let supabase = null;', 'let supabaseClient = null;')
-    .replaceAll('supabase.', 'supabaseClient.');
+    .replace(/(?<![.\\w])supabase(?=\\.)/g, 'supabaseClient');
   (0, eval)(source);
 })();
