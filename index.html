@@ -3,55 +3,29 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#17251d">
-  <title>BrassBook — Créez vos bières</title>
+  <meta name="theme-color" content="#183b2b">
+  <meta name="description" content="Imaginez, générez et gérez vos recettes de bière maison avec BrassBook.">
+  <title>BrassBook — Votre carnet de brassage</title>
   <link rel="stylesheet" href="styles.css">
+  <script src="config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="app.js" defer></script>
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="#accueil" aria-label="BrassBook, accueil"><span class="brand-mark">B</span><span>BrassBook</span></a>
-    <span class="top-note">Le carnet de brassage des amateurs</span>
-  </header>
-
-  <main class="wrap" id="accueil">
-    <section class="hero">
-      <div class="hero-copy">
-        <p class="eyebrow">VOTRE ATELIER DE BRASSAGE</p>
-        <h1>Créez vos bières,<br><em>classez-les, répertoriez-les.</em></h1>
-        <p>Imaginez une bière, obtenez une base de recette et gardez toutes vos fiches de brassage au même endroit.</p>
-        <a class="button button-light" href="#create">Créer une recette <span aria-hidden="true">↓</span></a>
-      </div>
-      <div class="hero-art" aria-hidden="true"><div class="sun"></div><div class="glass"><div class="foam"></div><div class="beer"></div><div class="glass-shine"></div></div><div class="art-caption">BRASSÉ PAR VOUS</div></div>
+  <header class="topbar"><a class="brand" href="#home"><span class="brand-mark">B</span> BrassBook</a><span class="top-note">Le carnet de brassage des amateurs</span><button id="signout" class="quiet-button" hidden>Se déconnecter</button></header>
+  <main class="shell" id="home">
+    <section id="setup-notice" class="notice" hidden><strong>Configuration nécessaire</strong><p>Ajoutez l’URL et la clé publique Supabase dans <code>config.js</code>, puis suivez le guide du dépôt pour activer les comptes, la sauvegarde et la génération IA.</p></section>
+    <section id="auth-view" class="auth-layout" hidden>
+      <div class="hero"><p class="eyebrow">VOTRE ATELIER DE BRASSAGE</p><h1>De l’idée<br>à la première gorgée.</h1><p>Décrivez la bière que vous imaginez. BrassBook vous aide à créer une fiche de brassage à votre goût, à la modifier et à la retrouver.</p><div class="hero-stamp">IMAGINÉ PAR VOUS · BRASSÉ CHEZ VOUS</div></div>
+      <div class="auth-card"><div class="auth-tabs"><button class="tab active" data-auth-mode="login">Connexion</button><button class="tab" data-auth-mode="signup">Créer un compte</button></div><h2 id="auth-title">Bienvenue au carnet</h2><p id="auth-description" class="muted">Connectez-vous pour retrouver vos recettes.</p><form id="auth-form"><label>Adresse e-mail<input id="email" type="email" autocomplete="email" placeholder="vous@exemple.fr" required></label><label>Mot de passe<input id="password" type="password" minlength="8" autocomplete="current-password" placeholder="8 caractères minimum" required></label><button class="button primary full" id="auth-submit">Se connecter <span>→</span></button></form><p id="auth-message" class="form-message" role="status"></p><p class="tiny muted">Votre compte et vos recettes sont privés. Ne partagez jamais votre mot de passe.</p></div>
     </section>
-
-    <section class="section" id="create">
-      <div class="section-heading"><div><p class="eyebrow">ÉTAPE 01</p><h2>Décrivez votre bière</h2></div><p>Quelques envies suffisent pour préparer une première proposition.</p></div>
-      <form id="recipe-form" class="form-card">
-        <div class="form-grid">
-          <label>Nom du projet <span class="optional">(facultatif)</span><input id="recipe-title" maxlength="60" placeholder="Ex. La bière du jardin"></label>
-          <label>Style souhaité<select id="style"><option value="Pale Ale">Pale Ale</option><option value="IPA">IPA</option><option value="Blonde">Blonde</option><option value="Ambrée">Ambrée</option><option value="Stout">Stout</option><option value="Blanche">Blanche</option></select></label>
-          <label>Volume final (litres)<input id="volume" type="number" min="5" max="100" value="20" required></label>
-          <label>Alcool visé (°)<input id="abv" type="number" min="2" max="12" step="0.5" value="5" required></label>
-          <label class="wide">Goût recherché<textarea id="flavor" rows="2" maxlength="300" placeholder="Ex. fruitée et légèrement florale, avec une amertume modérée..."></textarea></label>
-          <label class="wide">Fraîcheur et autres envies<input id="freshness" maxlength="200" placeholder="Ex. légère, désaltérante, peu amère"></label>
-        </div>
-        <div class="form-actions"><p class="helper">Cette version propose une recette de départ indicative, sans IA connectée.</p><button class="button button-dark" type="submit">Proposer une recette <span aria-hidden="true">→</span></button></div>
-      </form>
-    </section>
-
-    <section class="section results-section" id="result-section" hidden>
-      <div class="section-heading"><div><p class="eyebrow">ÉTAPE 02</p><h2>Votre fiche de brassage</h2></div><button id="new-recipe" class="text-button" type="button">＋ Nouvelle recette</button></div>
-      <div id="recipe-result"></div>
-    </section>
-
-    <section class="section library-section" id="bibliotheque">
-      <div class="section-heading"><div><p class="eyebrow">VOTRE CAVE</p><h2>Mes recettes <span id="recipe-count" class="count">0</span></h2></div><p>Enregistrées dans ce navigateur.</p></div>
-      <div id="recipe-list" class="recipe-list"></div>
-      <div id="empty-state" class="empty-state"><span class="empty-icon">✳</span><p>Votre carnet est encore vide.</p><span>La prochaine recette que vous enregistrerez apparaîtra ici.</span></div>
+    <section id="app-view" hidden>
+      <div class="welcome-row"><div><p class="eyebrow">VOTRE ATELIER</p><h1>Qu’est-ce qu’on brasse ?</h1><p class="muted">Décrivez vos envies : l’assistant prépare une proposition personnalisée.</p></div><span class="user-chip" id="user-email"></span></div>
+      <section class="panel prompt-panel"><form id="prompt-form"><div class="form-grid"><label class="wide">La bière que j’imagine<textarea id="brief" rows="3" maxlength="1200" placeholder="Ex. Une pale ale très fraîche pour l’été, notes de citron et de fleurs, peu amère, sèche et facile à boire…" required></textarea><small>Goût, arômes, fraîcheur, couleur ou inspiration : donnez autant de détails que vous voulez.</small></label><label>Style ou inspiration<select id="style"><option value="Libre — laisser l’IA choisir">Laisser l’IA choisir</option><option>Pale ale</option><option>IPA</option><option>Blonde</option><option>Ambrée</option><option>Blanche</option><option>Stout</option><option>Saison</option><option>Autre / hybride</option></select></label><label>Volume final visé<input id="volume" type="number" min="5" max="100" value="20" required><small>Litres en fermenteur</small></label><label>Degré d’alcool souhaité<input id="abv" type="number" min="2" max="15" step="0.5" value="5" required><small>% vol. approximatif</small></label><label>Amertume souhaitée<select id="bitterness"><option>Équilibrée</option><option>Très faible</option><option>Faible</option><option>Modérée</option><option>Prononcée</option><option>Très prononcée</option></select></label></div><div class="form-footer"><p class="tiny muted">La recette est une proposition à vérifier et adapter à votre matériel.</p><button class="button primary" type="submit" id="generate-button">✦ Générer ma recette</button></div></form></section>
+      <section id="recipe-section" class="recipe-section" hidden><div class="section-title"><div><p class="eyebrow">VOTRE FICHE DE BRASSAGE</p><h2>La recette proposée</h2></div><div class="button-row"><button class="button secondary" id="pdf-button" type="button">↓ Exporter en PDF</button><button class="button primary" id="save-button" type="button">Enregistrer</button></div></div><div id="recipe-card"></div></section>
+      <section class="library-section"><div class="section-title"><div><p class="eyebrow">VOTRE CAVE</p><h2>Mes recettes <span id="recipe-count" class="count">0</span></h2></div><button id="refresh-button" class="quiet-button" type="button">Actualiser</button></div><div id="recipe-list" class="recipe-list"></div><div id="empty-state" class="empty-state" hidden><span>✳</span><strong>Votre carnet est encore vide.</strong><p>Générez une recette et enregistrez-la pour la retrouver ici.</p></div></section>
     </section>
   </main>
-
-  <footer><span class="brand-mark small">B</span><span>BrassBook</span><span class="footer-note">Brassez avec curiosité. Prenez des notes.</span></footer>
-  <script src="app.js"></script>
+  <footer><span class="brand-mark small">B</span><strong>BrassBook</strong><span>Brassez avec curiosité. Prenez des notes.</span></footer>
 </body>
 </html>
