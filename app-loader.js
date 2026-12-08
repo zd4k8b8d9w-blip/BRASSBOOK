@@ -1,9 +1,9 @@
 (async () => {
   const response = await fetch('app.js', { cache: 'no-store' });
+  if (!response.ok) throw new Error(`Impossible de charger app.js (${response.status})`);
   let source = await response.text();
   source = source
-    .replaceAll('window.supabase', 'window.supabaseLib')
-    .replaceAll('let supabase = null;', 'let supabaseClient = null;')
-    .replaceAll('supabase.', 'supabaseClient.');
+    .replace('let supabase = null;', 'let supabaseClient = null;')
+    .replace(/(?<![.\\w])supabase(?=\\.)/g, 'supabaseClient');
   (0, eval)(source);
 })();
